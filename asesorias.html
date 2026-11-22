@@ -159,7 +159,14 @@ const DIAS_LIBRES = [];
 // Horario especial por fecha: reemplaza el horario normal de ese día ([] = sin asesorías)
 const HORARIO_ESPECIAL = {
   // Semana del 9 nov: sin lunes ni miércoles; martes y jueves normales; viernes 8–10
-  "2026-11-09": [], "2026-11-11": [], "2026-11-13": [8, 9]
+  "2026-11-09": [], "2026-11-11": [], "2026-11-13": [8, 9],
+  // Semana del 23 nov: lunes 2–4 pm, jueves 8–9 am y 3–4 pm, viernes 8–10 am
+  "2026-11-23": [14, 15], "2026-11-24": [], "2026-11-25": [], "2026-11-26": [8, 15], "2026-11-27": [8, 9]
+};
+// Asesorías de clase (estudiantes de clubes y cursos): solo en estas fechas y horas, sin costo
+const HORARIO_CLASE = {
+  // Semana del 23 nov: lunes a miércoles 6–8 pm, jueves 9–10 am, viernes 8–11 pm
+  "2026-11-23": [18, 19], "2026-11-24": [18, 19], "2026-11-25": [18, 19], "2026-11-26": [9], "2026-11-27": [20, 21, 22]
 };
 const MOTIVOS = ["Cómo usar los insumos que compré", "Formulación de un producto nuevo", "Ajuste de una fórmula", "Estandarización de operaciones", "Control de calidad", "Estabilidad y conservación", "Escalar mi producción", "Elegir materia prima", "Emprender con mi marca", "Otro"];
 const TEMAS = ["Formulación", "Ajuste de fórmulas", "Estandarización de operaciones", "Control de calidad", "Estabilidad y conservación", "Escalado de producción", "Materia prima", "Emprendimiento cosmético"];
@@ -199,7 +206,7 @@ function dias() {
   for (let i = 0; i < SEMANAS * 7; i++) {
     const t = new Date(base + i * 864e5), wd = t.getUTCDay();
     const k = key(t.getUTCFullYear(), t.getUTCMonth(), t.getUTCDate());
-    const hs = k in HORARIO_ESPECIAL ? HORARIO_ESPECIAL[k] : HORARIO[wd];
+    const hs = S.tipo === "clase" ? HORARIO_CLASE[k] : k in HORARIO_ESPECIAL ? HORARIO_ESPECIAL[k] : HORARIO[wd];
     if (!hs || !hs.length) continue;
     if (DIAS_LIBRES.includes(k)) continue;
     const slots = hs.map(h => ({ h, k, id: `${k} ${pad(h)}`, past: base + i * 864e5 + h * 3600e3 < limite }))
