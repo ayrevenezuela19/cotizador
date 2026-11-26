@@ -1,4 +1,6 @@
-<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="description" content="Arma tu cotización de materia prima e insumos para cosmética natural. Insumos Ayre, Mérida, Venezuela."><style>:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif}img{max-width:100%}[hidden]{display:none!important}</style><title>Cotizador Insumos Ayre</title>
+<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="description" content="Arma tu cotización de materia prima e insumos para cosmética natural. Insumos Ayre, Mérida, Venezuela."><style>:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif}img{max-width:100%}[hidden]{display:none!important}.ago{justify-self:end;border-radius:999px;padding:6px 12px;font-size:13px;font-weight:800;background:var(--sunk,#eee);color:var(--soft,#777);white-space:nowrap}
+.row.agotado .n,.row.agotado .price{opacity:.55}
+</style><title>Cotizador Insumos Ayre</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=Nunito:wght@400;600;700;800&display=swap">
@@ -211,10 +213,12 @@ const ALIAS = {
  "Alcohol estearílico":"Stearyl alcohol"
 };
 const DIGITAL = "Ebooks y cursos";
-const ITEMS = []; CAT.forEach(c=>c.i.forEach(r=>ITEMS.push({id:slug(r[0]+" "+r[1]),cat:c.c,n:r[0],p:r[1],eur:r[2],usd:r[3],al:ALIAS[r[0]]||"",dig:c.c===DIGITAL})));
+// Productos agotados: se muestran pero no se pueden añadir. Para reponer uno, bórralo de esta lista.
+const AGOTADOS = ["Cosgard", "Alantoína", "Kit de instrumental Intermedio", "Kit de instrumental Completo"];
+const ITEMS = []; CAT.forEach(c=>c.i.forEach(r=>ITEMS.push({id:slug(r[0]+" "+r[1]),cat:c.c,n:r[0],p:r[1],eur:r[2],usd:r[3],al:ALIAS[r[0]]||"",dig:c.c===DIGITAL,ago:AGOTADOS.includes(r[0])})));
 const byId = Object.fromEntries(ITEMS.map(x=>[x.id,x]));
 const S = {step:1, q:"", cat:"Todas", cart:{}, d:{nombre:"",doc:"",tel:"",envio:"MRW",notas:""}, num:"", fecha:"", err:"", sent:false};
-try{ const s = JSON.parse(localStorage.getItem("cot-ayre2")||"null"); if (s){ S.cart = Object.fromEntries(Object.entries(s.cart||{}).filter(([k])=>byId[k])); Object.assign(S.d, s.d||{}); } }catch(e){}
+try{ const s = JSON.parse(localStorage.getItem("cot-ayre2")||"null"); if (s){ S.cart = Object.fromEntries(Object.entries(s.cart||{}).filter(([k])=>byId[k] && !byId[k].ago)); Object.assign(S.d, s.d||{}); } }catch(e){}
 const save = () => { try{ localStorage.setItem("cot-ayre2", JSON.stringify({cart:S.cart, d:S.d})); }catch(e){} };
 const $ = s => document.querySelector(s);
 const esc = s => String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -228,7 +232,7 @@ function totals(){
   const emb = fis ? EMBALAJE : 0;
   return {L, eur, usd, pend, emb, allDig, total: usd+emb, count: L.reduce((a,x)=>a+x.q,0)};
 }
-function setQty(id,q){ q = Math.max(0,Math.min(99,Math.round(Number(q)||0))); if (q) S.cart[id]=q; else delete S.cart[id]; save(); }
+function setQty(id,q){ if (byId[id] && byId[id].ago) q = 0; q = Math.max(0,Math.min(99,Math.round(Number(q)||0))); if (q) S.cart[id]=q; else delete S.cart[id]; save(); }
 function toast(m){ const t=$("#toast"); t.textContent=m; t.hidden=false; clearTimeout(toast.t); toast.t=setTimeout(()=>t.hidden=true,2200); }
 
 function render(){
@@ -240,9 +244,9 @@ function render(){
 function itemRow(x){
   const q = S.cart[x.id]||0;
   const pr = x.usd==null ? `<div class="price"><span class="ask">Consultar</span></div>` : x.usd===0 ? `<div class="price">Gratis</div>` : `<div class="price">${money(x.usd)}</div>`;
-  const ctl = q ? `<div class="qty"><button type="button" data-d="${x.id}" aria-label="Quitar uno de ${esc(x.n)}">−</button><input id="q-${x.id}" data-q="${x.id}" inputmode="numeric" value="${q}" aria-label="Cantidad de ${esc(x.n)}"><button type="button" data-i="${x.id}" aria-label="Añadir uno de ${esc(x.n)}">+</button></div>`
+  const ctl = x.ago ? `<span class="ago">Agotado</span>` : q ? `<div class="qty"><button type="button" data-d="${x.id}" aria-label="Quitar uno de ${esc(x.n)}">−</button><input id="q-${x.id}" data-q="${x.id}" inputmode="numeric" value="${q}" aria-label="Cantidad de ${esc(x.n)}"><button type="button" data-i="${x.id}" aria-label="Añadir uno de ${esc(x.n)}">+</button></div>`
                 : `<button class="add" type="button" data-i="${x.id}">Añadir</button>`;
-  return `<div class="row ${q?"sel":""}" id="r-${x.id}"><div class="n">${esc(x.n)}${x.al?`<div class="al">${esc(x.al)}</div>`:""}<div class="p">${esc(x.p)}</div></div>${pr}${ctl}</div>`;
+  return `<div class="row ${q?"sel":""}${x.ago?" agotado":""}" id="r-${x.id}"><div class="n">${esc(x.n)}${x.al?`<div class="al">${esc(x.al)}</div>`:""}<div class="p">${esc(x.p)}</div></div>${pr}${ctl}</div>`;
 }
 function renderCatalog(){
   const cats = ["Todas", ...CAT.map(c=>c.c)];
