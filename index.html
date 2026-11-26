@@ -1,4 +1,5 @@
-<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="description" content="Arma tu cotización de materia prima e insumos para cosmética natural. Insumos Ayre, Mérida, Venezuela."><style>:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif}img{max-width:100%}[hidden]{display:none!important}.ped{color:#9a5b00;font-weight:800}
+<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="description" content="Arma tu cotización de materia prima e insumos para cosmética natural. Insumos Ayre, Mérida, Venezuela."><style>:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif}img{max-width:100%}[hidden]{display:none!important}.adm{border:1.5px dashed var(--forest);border-radius:14px;padding:14px;display:grid;gap:10px}.adm legend{font-weight:800;color:var(--forest);padding:0 6px}.adm-t{display:grid;gap:8px}.adm-r{display:flex;flex-wrap:wrap;gap:6px;align-items:center}.adm-r b{flex:1 1 100%;font-size:14px}.adm-r input:not([type=checkbox]){flex:1 1 110px;min-width:0;padding:8px 10px;border:1px solid var(--line,#ccc);border-radius:8px;font:inherit}.adm .ck{display:flex;gap:6px;align-items:center;font-size:14px;white-space:nowrap}.btn.sm{padding:8px 12px;font-size:13px}
+.ped{color:#9a5b00;font-weight:800}
 .ago{justify-self:end;border-radius:999px;padding:6px 12px;font-size:13px;font-weight:800;background:var(--sunk,#eee);color:var(--soft,#777);white-space:nowrap}
 .row.agotado .n,.row.agotado .price{opacity:.55}
 </style><title>Cotizador Insumos Ayre</title>
@@ -219,24 +220,30 @@ const AGOTADOS = ["Cosgard", "Alantoína", "Kit de instrumental Intermedio", "Ki
 const CAT_AGOTADAS = ["Hidrolatos"]; // toda la categoría agotada
 // Productos que se piden por encargo: se pueden cotizar, con aviso de "Bajo pedido".
 const BAJO_PEDIDO = ["Germall Plus"];
+const ADMIN = new URLSearchParams(location.search).has("orden");
 const ITEMS = []; CAT.forEach(c=>c.i.forEach(r=>ITEMS.push({id:slug(r[0]+" "+r[1]),cat:c.c,n:r[0],p:r[1],eur:r[2],usd:r[3],al:ALIAS[r[0]]||"",dig:c.c===DIGITAL,ago:AGOTADOS.includes(r[0])||CAT_AGOTADAS.includes(c.c),ped:BAJO_PEDIDO.includes(r[0])})));
 const byId = Object.fromEntries(ITEMS.map(x=>[x.id,x]));
-const S = {step:1, q:"", cat:"Todas", cart:{}, d:{nombre:"",doc:"",tel:"",envio:"MRW",notas:""}, num:"", fecha:"", err:"", sent:false};
-try{ const s = JSON.parse(localStorage.getItem("cot-ayre2")||"null"); if (s){ S.cart = Object.fromEntries(Object.entries(s.cart||{}).filter(([k])=>byId[k] && !byId[k].ago)); Object.assign(S.d, s.d||{}); } }catch(e){}
-const save = () => { try{ localStorage.setItem("cot-ayre2", JSON.stringify({cart:S.cart, d:S.d})); }catch(e){} };
+const S = {adm:{ov:{}, extra:[], saldo:"", num:"", fecha:""}, step:1, q:"", cat:"Todas", cart:{}, d:{nombre:"",doc:"",tel:"",envio:"MRW",notas:""}, num:"", fecha:"", err:"", sent:false};
+try{ const s = JSON.parse(localStorage.getItem("cot-ayre2")||"null"); if (s){ S.cart = Object.fromEntries(Object.entries(s.cart||{}).filter(([k])=>byId[k] && (ADMIN || !byId[k].ago))); Object.assign(S.d, s.d||{}); if (ADMIN && s.adm) S.adm = Object.assign(S.adm, s.adm); } }catch(e){}
+const save = () => { try{ localStorage.setItem("cot-ayre2", JSON.stringify({cart:S.cart, d:S.d, ...(ADMIN?{adm:S.adm}:{})})); }catch(e){} };
 const $ = s => document.querySelector(s);
 const esc = s => String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const money = n => n==null ? "Consultar" : "$"+n.toFixed(2).replace(".",",");
 const norm = s => s.normalize("NFD").replace(/[̀-ͯ]/g,"").toLowerCase();
-function lines(){ return Object.entries(S.cart).filter(([,q])=>q>0).map(([id,q])=>({...byId[id],q})).filter(x=>x.n); }
+function lines(){
+  const L = Object.entries(S.cart).filter(([,q])=>q>0).map(([id,q])=>({...byId[id],q})).filter(x=>x.n);
+  if (!ADMIN) return L;
+  return [...L.map(x=>{ const o = S.adm.ov[x.id]||{}; return {...x, p: o.p||x.p, usd: o.usd!=null && o.usd!=="" ? Number(o.usd) : x.usd, pag: !!o.pag}; }),
+    ...S.adm.extra.filter(e=>e.n && e.q>0).map(e=>({id:e.id, n:e.n, p:e.p||"", q:Number(e.q)||1, usd:Number(e.usd)||0, eur:0, dig:false, pag:!!e.pag, extra:true}))];
+}
 function totals(){
   const L = lines(); let eur = 0, usd = 0, pend = 0;
-  L.forEach(x=>{ if (x.usd==null) pend++; else { eur += (x.eur||0)*x.q; usd += x.usd*x.q; } });
+  L.forEach(x=>{ if (x.pag) return; if (x.usd==null) pend++; else { eur += (x.eur||0)*x.q; usd += x.usd*x.q; } });
   const fis = L.some(x=>!x.dig), allDig = L.length>0 && !fis;
   const emb = fis ? EMBALAJE : 0;
   return {L, eur, usd, pend, emb, allDig, total: usd+emb, count: L.reduce((a,x)=>a+x.q,0)};
 }
-function setQty(id,q){ if (byId[id] && byId[id].ago) q = 0; q = Math.max(0,Math.min(99,Math.round(Number(q)||0))); if (q) S.cart[id]=q; else delete S.cart[id]; save(); }
+function setQty(id,q){ if (byId[id] && byId[id].ago && !ADMIN) q = 0; q = Math.max(0,Math.min(99,Math.round(Number(q)||0))); if (q) S.cart[id]=q; else delete S.cart[id]; save(); }
 function toast(m){ const t=$("#toast"); t.textContent=m; t.hidden=false; clearTimeout(toast.t); toast.t=setTimeout(()=>t.hidden=true,2200); }
 
 function render(){
@@ -248,7 +255,7 @@ function render(){
 function itemRow(x){
   const q = S.cart[x.id]||0;
   const pr = x.usd==null ? `<div class="price"><span class="ask">Consultar</span></div>` : x.usd===0 ? `<div class="price">Gratis</div>` : `<div class="price">${money(x.usd)}</div>`;
-  const ctl = x.ago ? `<span class="ago">Agotado</span>` : q ? `<div class="qty"><button type="button" data-d="${x.id}" aria-label="Quitar uno de ${esc(x.n)}">−</button><input id="q-${x.id}" data-q="${x.id}" inputmode="numeric" value="${q}" aria-label="Cantidad de ${esc(x.n)}"><button type="button" data-i="${x.id}" aria-label="Añadir uno de ${esc(x.n)}">+</button></div>`
+  const ctl = x.ago && !ADMIN ? `<span class="ago">Agotado</span>` : q ? `<div class="qty"><button type="button" data-d="${x.id}" aria-label="Quitar uno de ${esc(x.n)}">−</button><input id="q-${x.id}" data-q="${x.id}" inputmode="numeric" value="${q}" aria-label="Cantidad de ${esc(x.n)}"><button type="button" data-i="${x.id}" aria-label="Añadir uno de ${esc(x.n)}">+</button></div>`
                 : `<button class="add" type="button" data-i="${x.id}">Añadir</button>`;
   return `<div class="row ${q?"sel":""}${x.ago?" agotado":""}" id="r-${x.id}"><div class="n">${esc(x.n)}${x.al?`<div class="al">${esc(x.al)}</div>`:""}<div class="p">${esc(x.p)}${x.ped?` · <span class="ped">Bajo pedido</span>`:""}</div></div>${pr}${ctl}</div>`;
 }
@@ -284,6 +291,38 @@ function drawSheet(){
 function updateBars(){ const t = totals(); $("#mcount").textContent = `${t.count} ${t.count===1?"unidad":"unidades"}`; $("#mtotal").textContent = money(t.total); $("#mnext").disabled = !t.L.length; }
 function refreshRow(id){ const x = byId[id], el = $("#r-"+id); if (el) el.outerHTML = itemRow(x); drawSheet(); updateBars(); }
 
+function adminPanel(){
+  const L = Object.entries(S.cart).filter(([,q])=>q>0).map(([id,q])=>({...byId[id],q})).filter(x=>x.n);
+  const ov = id => S.adm.ov[id]||{};
+  return `<fieldset class="adm"><legend>Ajustes de la orden (solo tú)</legend>
+    <p class="note">Deja en blanco lo que no cambie. Lo marcado como "Ya pagado" no suma al total.</p>
+    <div class="adm-t">${L.map(x=>`<div class="adm-r"><b>${x.q} × ${esc(x.n)}</b>
+      <input data-ov="${x.id}" data-k="p" placeholder="${esc(x.p)}" value="${esc(ov(x.id).p||"")}" aria-label="Presentación de ${esc(x.n)}">
+      <input data-ov="${x.id}" data-k="usd" inputmode="decimal" placeholder="Precio c/u ${x.usd==null?"":x.usd}" value="${ov(x.id).usd??""}" aria-label="Precio de ${esc(x.n)}">
+      <label class="ck"><input type="checkbox" data-ov="${x.id}" data-k="pag" ${ov(x.id).pag?"checked":""}> Ya pagado</label></div>`).join("")}
+    ${S.adm.extra.map((e,i)=>`<div class="adm-r"><input data-ex="${i}" data-k="n" placeholder="Producto" value="${esc(e.n)}">
+      <input data-ex="${i}" data-k="p" placeholder="Presentación" value="${esc(e.p)}">
+      <input data-ex="${i}" data-k="q" inputmode="numeric" placeholder="Cant." value="${e.q}">
+      <input data-ex="${i}" data-k="usd" inputmode="decimal" placeholder="Precio c/u" value="${e.usd??""}">
+      <label class="ck"><input type="checkbox" data-ex="${i}" data-k="pag" ${e.pag?"checked":""}> Ya pagado</label>
+      <button type="button" class="btn alt sm" data-exrm="${i}">Quitar</button></div>`).join("")}</div>
+    <button type="button" class="btn alt sm" data-exadd>+ Producto fuera de la lista</button>
+    <label class="f">Saldo a favor<textarea data-adm="saldo" placeholder="Ej.: 1 Cosgard (30 ml) pagado y no enviado, $11,90 para tu próximo pedido">${esc(S.adm.saldo)}</textarea></label>
+    <div class="f2"><label class="f">N.º de cotización<input data-adm="num" placeholder="Se genera solo" value="${esc(S.adm.num)}"></label>
+    <label class="f">Fecha<input data-adm="fecha" placeholder="Hoy" value="${esc(S.adm.fecha)}"></label></div>
+    <p class="note" id="admtot"></p></fieldset>`;
+}
+function bindAdmin(){
+  const f = $("#form"); if (!f) return;
+  const upd = () => { save(); const t = totals(); const el = $("#admtot"); if (el) el.textContent = `Total a pagar: ${money(t.total)}`; };
+  f.addEventListener("input", e=>{ const el = e.target, k = el.dataset.k;
+    if (el.dataset.ov){ const o = S.adm.ov[el.dataset.ov] = S.adm.ov[el.dataset.ov]||{}; o[k] = el.type==="checkbox" ? el.checked : el.value.replace(",", "."); }
+    else if (el.dataset.ex!=null){ S.adm.extra[+el.dataset.ex][k] = el.type==="checkbox" ? el.checked : (k==="usd"||k==="q" ? el.value.replace(",", ".") : el.value); }
+    else if (el.dataset.adm){ S.adm[el.dataset.adm] = el.value; }
+    upd(); });
+  f.addEventListener("change", upd);
+  upd();
+}
 function renderForm(){
   const d = S.d, t = totals();
   if (t.allDig) d.envio = "Digital, por WhatsApp"; else if (d.envio==="Digital, por WhatsApp") d.envio = "MRW";
@@ -295,6 +334,7 @@ function renderForm(){
     <div class="f2">${f("tel","WhatsApp","tel","0414 123 4567")}
       <label class="f">¿Cómo lo recibes?<select id="d-envio">${[...(t.allDig?["Digital, por WhatsApp"]:[]),"MRW","Zoom","Liberty","Domesa","Tealca","Entrega o retiro en Mérida"].map(o=>`<option ${o===d.envio?"selected":""}>${o}</option>`).join("")}</select></label></div>
     <label class="f">Notas<textarea id="d-notas" placeholder="¿Necesitas ficha técnica de algún insumo? ¿Alguna duda?">${esc(d.notas)}</textarea></label>
+    ${ADMIN?adminPanel():""}
     <div class="err" id="err" ${S.err?"":"hidden"}>${esc(S.err)}</div>
     <div class="acts"><button class="btn alt" type="button" data-back>Volver a la lista</button><button class="btn" type="submit">Generar cotización</button></div></form>`;
   $("#form").addEventListener("input", e=>{ const k = e.target.id.replace("d-",""); if (k in S.d){ S.d[k]=e.target.value; save(); } });
@@ -303,14 +343,16 @@ function renderForm(){
     if (miss.length){ S.err = "Falta "+miss.join(", ")+"."; $("#err").textContent=S.err; $("#err").hidden=false; return; }
     S.err=""; const n = new Date(); S.fecha = n.toLocaleDateString("es-VE",{day:"2-digit",month:"long",year:"numeric"});
     S.num = "IA-"+String(n.getFullYear()).slice(2)+String(n.getMonth()+1).padStart(2,"0")+String(n.getDate()).padStart(2,"0")+"-"+String(n.getHours()).padStart(2,"0")+String(n.getMinutes()).padStart(2,"0");
+    if (ADMIN && S.adm.num.trim()) S.num = S.adm.num.trim(); if (ADMIN && S.adm.fecha.trim()) S.fecha = S.adm.fecha.trim();
     S.step=3; render(); window.scrollTo(0,0); });
+  if (ADMIN) bindAdmin();
 }
 function quoteText(){
   const t = totals(), d = S.d;
   return [`*Cotización Insumos Ayre ${S.num}*`, `Fecha: ${S.fecha}`, ``,
     `Cliente: ${d.nombre}`, `Cédula/RIF: ${d.doc}`, `WhatsApp: ${d.tel}`, `Envío: ${d.envio}`, ``,
-    ...t.L.map(x=>`• ${x.q} × ${x.n} (${x.p}${x.ped?", bajo pedido":""}) — ${x.usd==null?"consultar":money(x.usd*x.q)}`), ``,
-    `Subtotal: ${money(t.usd)}`, `Embalaje: ${money(t.emb)}`, `*Total: ${money(t.total)}* (en Bs a tasa BCV del día)`, t.pend?`Productos con precio por confirmar: ${t.pend}`:"",
+    ...t.L.map(x=>`• ${x.q} × ${x.n} (${x.p}${x.ped?", bajo pedido":""}) — ${x.pag?"ya pagado":x.usd==null?"consultar":money(x.usd*x.q)}`), ``,
+    `Subtotal: ${money(t.usd)}`, `Embalaje: ${money(t.emb)}`, `*Total${ADMIN&&t.L.some(x=>x.pag)?" a pagar":""}: ${money(t.total)}* (en Bs a tasa BCV del día)`, ADMIN&&S.adm.saldo.trim()?`\n*Saldo a favor:* ${S.adm.saldo.trim()}`:"", t.pend?`Productos con precio por confirmar: ${t.pend}`:"",
     ...(gratisSel(t.L).length ? [``, `*Tus guías gratis (descárgalas aquí):*`, ...gratisSel(t.L).map(x=>`• ${x.n}: ${GRATIS[x.n]}`)] : []),
     d.notas?`\nNotas: ${d.notas}`:""].filter((x,i,a)=>!(x===""&&a[i-1]==="")).join("\n").trim();
 }
@@ -329,10 +371,11 @@ function renderQuote(){
     <div class="dh"><div><div class="eyebrow">Insumos Ayre</div><h2>Cotización</h2></div><div class="meta">N.º <b>${S.num}</b><br>${esc(S.fecha)}<br>WhatsApp ${WA_TXT}</div></div>
     <dl class="cli"><div><dt>Cliente</dt><dd>${esc(d.nombre)}</dd></div><div><dt>Cédula o RIF</dt><dd>${esc(d.doc)}</dd></div><div><dt>WhatsApp</dt><dd>${esc(d.tel)}</dd></div><div><dt>Envío</dt><dd>${esc(d.envio)}</dd></div></dl>
     <div class="tbl"><table><thead><tr><th>Insumo</th><th>Present.</th><th class="r">Cant.</th><th class="r">Precio</th><th class="r">Total</th></tr></thead>
-    <tbody>${t.L.map(x=>`<tr><td>${esc(x.n)}</td><td>${esc(x.p)}</td><td class="r">${x.q}</td><td class="r">${money(x.usd)}</td><td class="r">${x.usd==null?"—":money(x.usd*x.q)}</td></tr>`).join("")}</tbody>
+    <tbody>${t.L.map(x=>`<tr><td>${esc(x.n)}</td><td>${esc(x.p)}</td><td class="r">${x.q}</td><td class="r">${x.pag?"—":money(x.usd)}</td><td class="r">${x.pag?"Pagado":x.usd==null?"—":money(x.usd*x.q)}</td></tr>`).join("")}</tbody>
     <tfoot><tr><td colspan="4" class="r">Subtotal</td><td class="r">${money(t.usd)}</td></tr><tr><td colspan="4" class="r">Embalaje</td><td class="r">${money(t.emb)}</td></tr>
-    <tr class="g"><td colspan="4" class="r">Total</td><td class="r">${money(t.total)}</td></tr></tfoot></table></div>
+    <tr class="g"><td colspan="4" class="r">Total${ADMIN&&t.L.some(x=>x.pag)?" a pagar":""}</td><td class="r">${money(t.total)}</td></tr></tfoot></table></div>
     ${t.pend?`<p class="note">${t.pend} ${t.pend===1?"producto tiene":"productos tienen"} precio por confirmar; te lo indicamos al responder.</p>`:""}
+    ${ADMIN&&S.adm.saldo.trim()?`<p style="margin:0"><b>Saldo a favor:</b> ${esc(S.adm.saldo.trim())}</p>`:""}
     ${d.notas?`<p style="margin:0"><b>Notas:</b> ${esc(d.notas)}</p>`:""}
     <ul class="cond">${COND.map(c=>`<li>${esc(c)}</li>`).join("")}</ul>
   </article>
@@ -347,11 +390,13 @@ document.addEventListener("click", e=>{
   if (b.dataset.cat){ S.cat = b.dataset.cat; document.querySelectorAll("[data-cat]").forEach(x=>x.setAttribute("aria-pressed", x.dataset.cat===S.cat)); drawCats(); return; }
   if (b.dataset.i){ setQty(b.dataset.i,(S.cart[b.dataset.i]||0)+1); refreshRow(b.dataset.i); return; }
   if (b.dataset.d){ setQty(b.dataset.d,(S.cart[b.dataset.d]||0)-1); refreshRow(b.dataset.d); return; }
+  if (b.hasAttribute("data-exadd")){ S.adm.extra.push({id:"x"+Date.now(), n:"", p:"", q:1, usd:"", pag:false}); save(); render(); return; }
+  if (b.dataset.exrm!=null){ S.adm.extra.splice(+b.dataset.exrm,1); save(); render(); return; }
   if (b.dataset.rm){ setQty(b.dataset.rm,0); refreshRow(b.dataset.rm); return; }
-  if (b.hasAttribute("data-next") || b.id==="mnext"){ if (totals().L.length){ S.step=2; render(); window.scrollTo(0,0); } return; }
+  if (b.hasAttribute("data-next") || b.id==="mnext"){ if (totals().L.length || ADMIN){ S.step=2; render(); window.scrollTo(0,0); } return; }
   if (b.hasAttribute("data-pdf")){ const t0 = document.title; document.title = "Cotizacion-Insumos-Ayre-"+S.num; window.print(); setTimeout(()=>{ document.title = t0; }, 1000); return; }
   if (b.hasAttribute("data-back") || b.hasAttribute("data-edit")){ S.step=1; render(); return; }
-  if (b.hasAttribute("data-new")){ S.cart={}; save(); S.step=1; render(); S.q=""; window.scrollTo(0,0); toast("Lista vacía, lista para otra cotización"); return; }
+  if (b.hasAttribute("data-new")){ S.cart={}; S.adm={ov:{}, extra:[], saldo:"", num:"", fecha:""}; save(); S.step=1; render(); S.q=""; window.scrollTo(0,0); toast("Lista vacía, lista para otra cotización"); return; }
   if (b.hasAttribute("data-copy")){ const txt = quoteText();
     navigator.clipboard.writeText(txt).then(()=>toast("Cotización copiada")).catch(()=>{ const c=$("#copybox"); c.focus(); c.select(); toast("Texto seleccionado: cópialo"); }); }
 });
