@@ -118,7 +118,13 @@ tfoot tr.g td{font-size:18px;color:var(--forest);border-top:2px solid var(--fore
   .wrap>header.top,.mbar,.toast,#app>div>:not(article.doc){display:none!important}
   .wrap{padding:0!important;max-width:none!important}
   article.doc{box-shadow:none!important;border:0!important;padding:0!important}
+  body:not([data-p]) article.idoc, #idocs{display:none!important}
+  body[data-p] #app>div>#idocs{display:block!important}
+  body[data-p] article.doc:not(.idoc), body[data-p="factura"] article.idoc:not([data-doc="factura"]), body[data-p="guia"] article.idoc:not([data-doc="guia"]), body[data-p="etiquetas"] article.idoc:not([data-doc="etiquetas"]){display:none!important}
+  .etq{break-inside:avoid}
 }
+.guias{display:grid;gap:10px}.guia{border:1.5px solid var(--ink,#222);font-size:12.5px;break-inside:avoid}.guia th{width:38%;text-transform:none;letter-spacing:0;font-size:13px;color:var(--ink,#222);font-weight:700;border:1px solid var(--line);padding:3px 8px}.guia td{border:1px solid var(--line);padding:3px 8px}.guia .gh{background:var(--forest);color:var(--on-forest,#fff);font-weight:800;letter-spacing:.1em;text-align:center}.corte{text-align:center;color:var(--soft);font-size:12px;overflow:hidden;white-space:nowrap}
+.etqs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.etq{display:flex;gap:10px;align-items:center;border:1.5px dashed var(--soft,#888);border-radius:8px;padding:10px;font-size:13px}.etq img{width:52px;height:52px;border-radius:50%;flex:none}.etq b{display:block;color:var(--forest);font-size:15px}.etq span{display:block;color:var(--soft)}.etq .mp{margin-top:4px;font-weight:700}.etq .mp small{display:block;font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:var(--soft);font-weight:800}
 .ns{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:center}
 .ns .btn{width:auto;text-decoration:none;text-align:center}
 .ns p{margin:2px 0 0}
@@ -223,8 +229,8 @@ const BAJO_PEDIDO = ["Germall Plus"];
 const ADMIN = new URLSearchParams(location.search).has("orden");
 const ITEMS = []; CAT.forEach(c=>c.i.forEach(r=>ITEMS.push({id:slug(r[0]+" "+r[1]),cat:c.c,n:r[0],p:r[1],eur:r[2],usd:r[3],al:ALIAS[r[0]]||"",dig:c.c===DIGITAL,ago:AGOTADOS.includes(r[0])||CAT_AGOTADAS.includes(c.c),ped:BAJO_PEDIDO.includes(r[0])})));
 const byId = Object.fromEntries(ITEMS.map(x=>[x.id,x]));
-const S = {adm:{ov:{}, extra:[], saldo:"", num:"", fecha:""}, step:1, q:"", cat:"Todas", cart:{}, d:{nombre:"",doc:"",tel:"",envio:"MRW",notas:""}, num:"", fecha:"", err:"", sent:false};
-try{ const s = JSON.parse(localStorage.getItem("cot-ayre2")||"null"); if (s){ S.cart = Object.fromEntries(Object.entries(s.cart||{}).filter(([k])=>byId[k] && (ADMIN || !byId[k].ago))); Object.assign(S.d, s.d||{}); if (ADMIN && s.adm) S.adm = Object.assign(S.adm, s.adm); } }catch(e){}
+const S = {adm:{ov:{}, extra:[], saldo:"", num:"", fecha:"", env:{}}, step:1, q:"", cat:"Todas", cart:{}, d:{nombre:"",doc:"",tel:"",envio:"MRW",notas:""}, num:"", fecha:"", err:"", sent:false};
+try{ const s = JSON.parse(localStorage.getItem("cot-ayre2")||"null"); if (s){ S.cart = Object.fromEntries(Object.entries(s.cart||{}).filter(([k])=>byId[k] && (ADMIN || !byId[k].ago))); Object.assign(S.d, s.d||{}); if (ADMIN && s.adm) S.adm = Object.assign(S.adm, s.adm); if (!S.adm.env) S.adm.env = {}; } }catch(e){}
 const save = () => { try{ localStorage.setItem("cot-ayre2", JSON.stringify({cart:S.cart, d:S.d, ...(ADMIN?{adm:S.adm}:{})})); }catch(e){} };
 const $ = s => document.querySelector(s);
 const esc = s => String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -356,6 +362,52 @@ function quoteText(){
     ...(gratisSel(t.L).length ? [``, `*Tus guías gratis (descárgalas aquí):*`, ...gratisSel(t.L).map(x=>`• ${x.n}: ${GRATIS[x.n]}`)] : []),
     d.notas?`\nNotas: ${d.notas}`:""].filter((x,i,a)=>!(x===""&&a[i-1]==="")).join("\n").trim();
 }
+
+// ===== Documentos internos (solo en modo ?orden): factura, guía de envío y etiquetas =====
+const EMISOR = {nombre:"Yleana Cedeño", ci:"19287022", rif:"V-19287022-0", tel:"0424 753 5665", dir:"Mérida, Venezuela", ig:"@Productos_ayre", marcaEtq:"Productos Ayre"};
+function envD(){ const d = S.d, e = S.adm.env, t = totals();
+  return {fact: e.fact ?? S.num, nombre: e.nombre ?? d.nombre, doc: e.doc ?? d.doc, tel: e.tel ?? d.tel, ciudad: e.ciudad ?? "", agencia: e.agencia ?? d.envio, dir: e.dir ?? "", pago: e.pago ?? "Cobro a destino",
+    contiene: e.contiene ?? t.L.filter(x=>!x.dig).map(x=>`${x.q} ${x.n}`).join(", ")}; }
+function logoSrc(){ const i = document.querySelector("header.top img.logo"); return i ? i.src : ""; }
+function docFactura(){
+  const t = totals(), v = envD();
+  return `<article class="doc idoc" data-doc="factura" aria-label="Factura">
+    <div class="dh"><div style="display:flex;gap:14px;align-items:center"><img src="${logoSrc()}" alt="" style="width:64px;height:64px;border-radius:50%"><div><div class="eyebrow">Insumos Ayre</div><h2>Factura</h2><div class="note" style="margin:2px 0 0">RIF ${EMISOR.rif} · ${EMISOR.dir} · WhatsApp ${WA_TXT}</div></div></div>
+      <div class="meta">N.º <b>${esc(v.fact)}</b><br>${esc(S.adm.fecha.trim()||S.fecha)}</div></div>
+    <dl class="cli"><div><dt>Nombre y apellido o razón social</dt><dd>${esc(S.d.nombre)}</dd></div><div><dt>RIF o cédula</dt><dd>${esc(S.d.doc)}</dd></div><div><dt>Teléfono</dt><dd>${esc(S.d.tel)}</dd></div></dl>
+    <div class="tbl"><table><thead><tr><th class="r">Cant.</th><th>Descripción</th><th>Presentación</th><th class="r">Precio</th><th class="r">Valor</th></tr></thead>
+    <tbody>${t.L.map(x=>`<tr><td class="r">${x.q}</td><td>${esc(x.n)}</td><td>${esc(x.p)}</td><td class="r">${x.pag?"—":money(x.usd)}</td><td class="r">${x.pag?"Pagado":x.usd==null?"—":money(x.usd*x.q)}</td></tr>`).join("")}</tbody>
+    <tfoot><tr><td colspan="4" class="r">Subtotal</td><td class="r">${money(t.usd)}</td></tr><tr><td colspan="4" class="r">Embalaje</td><td class="r">${money(t.emb)}</td></tr>
+    <tr class="g"><td colspan="4" class="r">Total</td><td class="r">${money(t.total)}</td></tr></tfoot></table></div>
+    <div><b>Observaciones</b><ul class="cond" style="margin-top:4px"><li>Pagadero en bolívares a la tasa BCV del día del pago.</li><li>Incluye embalaje de ${money(EMBALAJE)}.</li>${S.adm.saldo.trim()?`<li>Saldo a favor: ${esc(S.adm.saldo.trim())}</li>`:""}${S.d.notas?`<li>${esc(S.d.notas)}</li>`:""}</ul></div>
+  </article>`;
+}
+function guiaBloque(v){
+  const r = (k,val) => `<tr><th>${k}</th><td>${esc(val)}</td></tr>`;
+  return `<table class="guia"><tbody><tr><td colspan="2" class="gh">ENVÍA</td></tr>${r("Nombre y apellido",EMISOR.nombre)}${r("Cédula",EMISOR.ci)}${r("Teléfono",EMISOR.tel)}
+    <tr><td colspan="2" class="gh">RECIBE</td></tr>${r("Nombre y apellido",v.nombre)}${r("Cédula",v.doc)}${r("Teléfono",v.tel)}${r("Ciudad",v.ciudad)}${r("Agencia",v.agencia)}${r("Dirección",v.dir)}${r("Forma de pago",v.pago)}${r("Contiene",v.contiene)}</tbody></table>`;
+}
+function docGuia(){ const v = envD();
+  return `<article class="doc idoc" data-doc="guia" aria-label="Guía de envío"><div class="dh"><div><div class="eyebrow">Insumos Ayre</div><h2>Guía de envío</h2></div><div class="meta">Pedido <b>${esc(S.num)}</b></div></div>
+    <div class="guias">${guiaBloque(v)}<div class="corte">✂ - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -</div>${guiaBloque(v)}</div></article>`; }
+function docEtiquetas(){
+  const L = totals().L.filter(x=>!x.dig), et = [];
+  L.forEach(x=>{ for (let i=0;i<x.q;i++) et.push(x); });
+  return `<article class="doc idoc" data-doc="etiquetas" aria-label="Etiquetas"><div class="dh"><div><div class="eyebrow">Insumos Ayre</div><h2>Etiquetas</h2></div><div class="meta">${et.length} etiquetas<br>Pedido <b>${esc(S.num)}</b></div></div>
+    <div class="etqs">${et.map(x=>`<div class="etq"><img src="${logoSrc()}" alt=""><div><b>${EMISOR.marcaEtq}</b><span>${EMISOR.tel}</span><span>IG: ${EMISOR.ig}</span><div class="mp"><small>Materia prima</small>${esc(x.n)}</div><div class="mp"><small>Cantidad</small>${esc(x.p)}</div></div></div>`).join("")}</div></article>`;
+}
+function internosPanel(){ const v = envD();
+  const f = (k,lab,wide) => `<label class="f"${wide?' style="grid-column:1/-1"':""}>${lab}<input data-env="${k}" value="${esc(v[k])}" autocomplete="off"></label>`;
+  return `<section class="next adm" style="max-width:760px"><b style="font-size:17px;color:var(--forest)">Documentos internos (solo tú)</b>
+    <p class="note" style="margin:0">Revisa los datos de quien recibe y descarga cada documento en PDF.</p>
+    <div class="f2">${f("fact","N.º de factura")}${f("nombre","Recibe: nombre y apellido")}${f("doc","Cédula de quien recibe")}${f("tel","Teléfono de quien recibe")}${f("ciudad","Ciudad")}${f("agencia","Agencia (MRW, Zoom…)")}${f("pago","Forma de pago del envío")}</div>
+    ${f("dir","Dirección o código de agencia",true)}${f("contiene","Contiene",true)}
+    <div class="acts"><button class="btn" type="button" data-print="factura">Descargar factura</button><button class="btn alt" type="button" data-print="guia">Descargar guía de envío</button><button class="btn alt" type="button" data-print="etiquetas">Descargar etiquetas</button></div>
+  </section><div id="idocs" style="display:grid;gap:16px">${docFactura()}${docGuia()}${docEtiquetas()}</div>`;
+}
+function bindInternos(){
+  document.querySelectorAll("[data-env]").forEach(el=>el.addEventListener("input", ()=>{ S.adm.env[el.dataset.env] = el.value; save(); $("#idocs").innerHTML = docFactura()+docGuia()+docEtiquetas(); }));
+}
 function renderQuote(){
   const t = totals(), d = S.d, txt = quoteText();
   const wa = "https://wa.me/"+WA+"?text="+encodeURIComponent(txt);
@@ -382,7 +434,9 @@ function renderQuote(){
   <div class="acts"><button class="btn" type="button" data-pdf>Descargar cotización en PDF</button><button class="btn alt" type="button" data-copy>Copiar texto de la cotización</button></div>
   <p class="note" style="max-width:760px">Si WhatsApp no se abre, copia el texto y envíalo al ${WA_TXT}.</p>
   <textarea class="copybox" id="copybox" readonly aria-label="Texto de la cotización">${esc(txt)}</textarea>
-  <div class="acts"><button class="btn alt" type="button" data-edit>Cambiar productos</button><button class="btn alt" type="button" data-new>Empezar otra cotización</button></div></div>`;
+  <div class="acts"><button class="btn alt" type="button" data-edit>Cambiar productos</button><button class="btn alt" type="button" data-new>Empezar otra cotización</button></div>
+  ${ADMIN?internosPanel():""}</div>`;
+  if (ADMIN) bindInternos();
 }
 
 document.addEventListener("click", e=>{
@@ -394,9 +448,10 @@ document.addEventListener("click", e=>{
   if (b.dataset.exrm!=null){ S.adm.extra.splice(+b.dataset.exrm,1); save(); render(); return; }
   if (b.dataset.rm){ setQty(b.dataset.rm,0); refreshRow(b.dataset.rm); return; }
   if (b.hasAttribute("data-next") || b.id==="mnext"){ if (totals().L.length || ADMIN){ S.step=2; render(); window.scrollTo(0,0); } return; }
+  if (b.dataset.print){ const k = b.dataset.print, t0 = document.title; document.body.dataset.p = k; document.title = ({factura:"Factura",guia:"Guia-envio",etiquetas:"Etiquetas"})[k]+"-"+S.num; window.print(); setTimeout(()=>{ document.title = t0; delete document.body.dataset.p; }, 1000); return; }
   if (b.hasAttribute("data-pdf")){ const t0 = document.title; document.title = "Cotizacion-Insumos-Ayre-"+S.num; window.print(); setTimeout(()=>{ document.title = t0; }, 1000); return; }
   if (b.hasAttribute("data-back") || b.hasAttribute("data-edit")){ S.step=1; render(); return; }
-  if (b.hasAttribute("data-new")){ S.cart={}; S.adm={ov:{}, extra:[], saldo:"", num:"", fecha:""}; save(); S.step=1; render(); S.q=""; window.scrollTo(0,0); toast("Lista vacía, lista para otra cotización"); return; }
+  if (b.hasAttribute("data-new")){ S.cart={}; S.adm={ov:{}, extra:[], saldo:"", num:"", fecha:"", env:{}}; save(); S.step=1; render(); S.q=""; window.scrollTo(0,0); toast("Lista vacía, lista para otra cotización"); return; }
   if (b.hasAttribute("data-copy")){ const txt = quoteText();
     navigator.clipboard.writeText(txt).then(()=>toast("Cotización copiada")).catch(()=>{ const c=$("#copybox"); c.focus(); c.select(); toast("Texto seleccionado: cópialo"); }); }
 });
