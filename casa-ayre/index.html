@@ -307,7 +307,7 @@ footer b{color:var(--cream)}
       var tp=document.getElementById('mText');tp.style.whiteSpace='normal';tp.textContent='Esta ventana guarda una sorpresa. Vuelve ese día para descubrirla. Mientras tanto, únete a la Comunidad Ayre para que te avisemos cada vez que se abra una.';
       var tc=document.getElementById('mCta');tc.innerHTML='';var ta=document.createElement('a');ta.className='btn';ta.href=FORM;ta.target='_blank';ta.rel='noopener';ta.textContent='Unirme a la comunidad';tc.appendChild(ta);
       modal.hidden=false;document.getElementById('mClose').focus();return;}
-    if(!st.sub&&!preview){pending=d;gate.hidden=false;document.getElementById('formBtn').focus();return;}
+    
     var x=D[d-1];
     document.getElementById('mNum').textContent=d<10?'0'+d:d;
     document.getElementById('mTag').textContent=x.t;
