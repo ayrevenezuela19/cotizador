@@ -1,0 +1,335 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Casa Ayre · Calendario de Adviento</title>
+<meta name="description" content="Calendario de Adviento de Productos Ayre: 24 ventanas, una sorpresa cada día del 1 al 24 de diciembre.">
+<meta property="og:title" content="Casa Ayre · Calendario de Adviento">
+<meta property="og:description" content="24 ventanas, una sorpresa cada día del 1 al 24 de diciembre: tips, descuentos, regalos y clases en vivo.">
+<meta property="og:image" content="https://ayrevenezuela19.github.io/cotizador/casa-ayre/casa-ayre.png">
+<meta property="og:type" content="website">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%8E%84%3C/text%3E%3C/svg%3E">
+<style>body{margin:0}</style>
+</head><body>
+
+
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,600;1,9..144,500&family=Nunito+Sans:wght@400;600;800&display=swap">
+<style>
+/* Layout: una casa de 24 ventanas como protagonista; tarjeta de sorpresa que se abre encima. Diseño de una sola paleta (Navidad Red Velvet) a propósito. */
+:root{
+  --velvet:#5E0710; --velvet-deep:#3A0308; --pine:#3D5A2C; --cream:#F6EAE4; --rose:#EBC1D3; --gold:#CFAE6A; --fac:#8E1621; --fac2:#6E0E18; --pine2:#3D5A2C; --ink:#2A1416; --muted:#7a5f62; --snow:#FFFAF7;
+  --display:"Fraunces", Georgia, serif; --body:"Nunito Sans", system-ui, sans-serif;
+  color-scheme:light;
+}
+*{box-sizing:border-box}
+html,body{background:var(--velvet-deep)}
+body{margin:0;font-family:var(--body);color:var(--ink);font-size:16px;line-height:1.5;
+  background:radial-gradient(ellipse at 50% -10%, #8a1420 0%, var(--velvet) 38%, var(--velvet-deep) 100%) fixed;}
+.wrap{max-width:860px;margin:0 auto;padding-block:28px 56px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:grid;gap:22px}
+header{text-align:center;color:var(--cream);display:grid;gap:6px;justify-items:center}
+.eyebrow{font-weight:800;font-size:12px;letter-spacing:.22em;text-transform:uppercase;color:var(--gold)}
+h1{font-family:var(--display);font-weight:600;font-size:clamp(34px,7vw,58px);line-height:1;margin:0;text-wrap:balance}
+h1 em{font-style:italic;font-weight:500;color:var(--gold)}
+.sub{margin:0;max-width:52ch;color:var(--rose)}
+.snow{position:fixed;inset:0;pointer-events:none;z-index:0}
+.stage{position:relative;z-index:1}
+[hidden]{display:none!important}
+.moon{position:absolute;right:4%;top:6px;width:clamp(36px,7vw,58px);color:var(--gold);z-index:1}
+.stars{position:absolute;left:3%;top:8px;width:clamp(56px,13vw,100px);color:var(--gold);opacity:.9;z-index:1}
+/* Botica Ayre: tiendita ilustrada con vitrinas de cosmética natural */
+.scene{position:relative;margin:0 auto;max-width:760px;width:100%;padding-top:10px;overflow:hidden;border-radius:22px}
+.skylights{position:absolute;left:0;right:0;top:38%;width:100%;height:auto;z-index:0;pointer-events:none}
+.shop{position:relative;z-index:2;width:min(76%,470px);margin:0 auto}
+.crown{display:block;width:100%;margin-bottom:-3px}
+.roofstar{cursor:pointer}
+.body{position:relative;background-color:var(--rose);padding:6px clamp(10px,2.6vw,18px) 0;
+  background-image:linear-gradient(rgba(255,250,247,.55) 1px,transparent 1px),linear-gradient(90deg,rgba(255,250,247,.55) 1px,transparent 1px),linear-gradient(90deg,rgba(255,250,247,.55) 1px,transparent 1px);
+  background-size:100% 12px,26px 24px,26px 24px;background-position:0 0,0 0,13px 12px}
+.body::before,.body::after{content:"";position:absolute;top:0;bottom:0;width:clamp(7px,1.6vw,10px);background:var(--cream);box-shadow:inset 0 0 0 1px #e2c9c0}
+.body::before{left:0}.body::after{right:0}
+.lightsrow{display:block;width:calc(100% + 2 * clamp(10px,2.6vw,18px));margin:0 calc(-1 * clamp(10px,2.6vw,18px)) 4px;height:auto}
+.vrow{display:grid;gap:clamp(6px,1.6vw,11px);margin-bottom:clamp(9px,2vw,14px)}
+.r4{grid-template-columns:repeat(4,1fr)}.r3{grid-template-columns:repeat(3,1fr);padding:0 10%}
+.win{appearance:none;cursor:pointer;width:100%;aspect-ratio:3/4.1;padding:0;position:relative;overflow:hidden;
+  border:clamp(3px,.8vw,5px) solid var(--velvet);border-radius:999px 999px 4px 4px;
+  background:radial-gradient(circle at 50% 35%,#fffaf1,#f7dcc0);box-shadow:0 0 0 2px var(--cream),0 4px 0 rgba(94,7,16,.25);
+  transition:transform .2s ease;display:block;font-family:var(--display);color:var(--velvet-deep)}
+.win:hover,.win:focus-visible{transform:translateY(-2px)}
+.win:focus-visible{outline:3px solid var(--gold);outline-offset:4px}
+.win .it{position:absolute;left:6%;right:6%;bottom:6%;width:88%;height:auto}
+.win .shelf{position:absolute;left:0;right:0;bottom:6%;height:3px;background:var(--gold)}
+.win span{position:absolute;left:50%;top:12%;transform:translateX(-50%);z-index:2;font-weight:600;font-size:clamp(11px,2.8vw,17px);
+  width:1.9em;height:1.9em;border-radius:50%;display:grid;place-items:center;background:var(--snow);box-shadow:0 0 0 2px var(--gold)}
+.win.locked{background:linear-gradient(180deg,#3A0308 0 14%,transparent 14%),repeating-linear-gradient(90deg,#5E0710 0 5px,#7d0f1c 5px 9px)}
+.win.locked .it,.win.locked .shelf{display:none}
+.win.locked::after{content:"";position:absolute;left:0;right:0;top:44%;height:4px;background:var(--gold);opacity:.85}
+.win.opened{background:radial-gradient(circle at 50% 35%,#fff,#f3c6d6)}
+.win.live{background:radial-gradient(circle at 50% 35%,#fff6dc,#e8c77e)}
+.win.live::before{content:"EN VIVO";position:absolute;bottom:0;left:0;right:0;font-family:var(--body);font-size:7.5px;font-weight:800;letter-spacing:.08em;background:var(--velvet-deep);color:var(--cream);padding:2px 0;z-index:3;text-align:center}
+.signwrap{position:relative;margin:2px calc(-1 * clamp(10px,2.6vw,18px)) clamp(10px,2.4vw,16px);display:grid;justify-items:center}
+.sign{position:relative;z-index:2;background:var(--velvet);color:var(--cream);border:3px solid var(--gold);text-align:center;padding:4px clamp(14px,4vw,26px) 5px;border-radius:4px;box-shadow:0 4px 0 rgba(0,0,0,.2)}
+.sign b{display:block;font-family:var(--display);font-style:italic;font-weight:600;font-size:clamp(17px,4.4vw,28px);line-height:1.1}
+.sign small{display:block;font-family:var(--body);font-weight:800;font-size:clamp(7px,1.7vw,10px);letter-spacing:.28em;text-transform:uppercase;color:var(--rose)}
+.garland{display:block;width:100%;height:auto;margin-top:-4px}
+.awning{display:block;width:calc(100% + 2 * clamp(10px,2.6vw,18px) + 16px);margin:0 calc(-1 * clamp(10px,2.6vw,18px) - 8px) clamp(8px,2vw,12px);height:auto}
+.ground{display:grid;grid-template-columns:1fr 1fr 1.35fr 1fr 1fr;gap:clamp(4px,1.2vw,9px);align-items:end;background:var(--cream);margin:0 calc(-1 * clamp(10px,2.6vw,18px));padding:clamp(6px,1.6vw,10px) clamp(8px,2vw,14px) 0;border-top:3px solid var(--velvet)}
+.ground .win{aspect-ratio:3/4.4;border-radius:6px 6px 2px 2px}
+.door{appearance:none;cursor:pointer;width:100%;aspect-ratio:3/5;border-radius:999px 999px 0 0;border:clamp(3px,.8vw,5px) solid var(--cream);box-shadow:0 0 0 2px var(--velvet-deep);padding:0;
+  background:linear-gradient(transparent 62%,rgba(0,0,0,.12) 62% 63%,transparent 63%),var(--velvet);position:relative;display:grid;place-items:start center}
+.door .wreath{margin-top:26%;width:62%;aspect-ratio:1;border-radius:50%;border:clamp(5px,1.3vw,8px) solid var(--pine);display:grid;place-items:center;background:var(--snow);font-family:var(--display);font-weight:600;color:var(--velvet);font-size:clamp(13px,3.4vw,22px);box-shadow:0 0 0 2px var(--gold)}
+.door .knob{position:absolute;right:16%;top:66%;width:6px;height:6px;border-radius:50%;background:var(--gold)}
+.door.locked{filter:saturate(.8) brightness(.85)}
+.door:focus-visible{outline:3px solid var(--gold);outline-offset:4px}
+.yard{position:relative;z-index:1;margin-top:-2px;height:clamp(70px,13vw,110px);background:var(--snow)}
+.path{position:absolute;left:50%;top:0;transform:translateX(-50%);width:clamp(70px,14vw,110px);height:100%;clip-path:polygon(22% 0,78% 0,100% 100%,0 100%);
+  background:radial-gradient(circle at 50% 0,#d98fae 0 7px,transparent 7.5px) 0 0/18px 12px,var(--rose)}
+.tree{position:absolute;bottom:10px;z-index:3;width:clamp(48px,11vw,96px)}
+.gifts{position:absolute;bottom:8px;z-index:3;width:clamp(56px,12vw,100px)}
+@media (max-width:460px){.shop{width:82%}.win span{font-size:11px}}
+.legend{display:flex;flex-wrap:wrap;gap:10px 18px;justify-content:center;color:var(--cream);font-size:13px}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:4px;margin-right:6px;vertical-align:-1px}
+.status{color:var(--cream);text-align:center;margin:0;font-weight:600}
+/* Maratón */
+.marathon{background:var(--cream);border-radius:22px;padding:20px clamp(16px,4vw,28px);display:grid;gap:12px}
+.marathon h2{font-family:var(--display);font-weight:600;color:var(--velvet);margin:0;font-size:clamp(24px,5vw,32px);text-wrap:balance}
+.classes{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px}
+.cls{background:var(--snow);border-radius:14px;padding:12px 14px;display:grid;gap:2px}
+.cls b{font-family:var(--display);font-size:20px;color:var(--pine)}
+.cls small{font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--velvet);font-size:11px}
+footer{color:var(--rose);text-align:center;font-size:13px}
+footer b{color:var(--cream)}
+/* Modales */
+.veil{position:fixed;inset:0;background:rgba(30,10,14,.72);display:grid;place-items:center;z-index:20;padding:max(16px,env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) max(16px,env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px))}
+.card{background:var(--cream);border-radius:24px;max-width:460px;width:100%;padding:26px 24px;display:grid;gap:12px;position:relative;box-shadow:0 30px 80px rgba(0,0,0,.45);animation:pop .35s ease}
+@keyframes pop{from{transform:scale(.92);opacity:.4}to{transform:none;opacity:1}}
+@media (prefers-reduced-motion:reduce){.card{animation:none}.win{transition:none}}
+.num{font-family:var(--display);font-size:56px;line-height:1;color:var(--velvet)}
+.tag{justify-self:start;font-size:11px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;background:var(--pine);color:var(--cream);padding:4px 10px;border-radius:999px}
+.card h3{font-family:var(--display);font-weight:600;font-size:26px;margin:0;color:var(--ink);text-wrap:balance}
+.card p{margin:0}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:46px;padding:0 20px;border-radius:999px;background:var(--velvet);color:var(--cream);font-weight:800;text-decoration:none;border:0;font-family:var(--body);font-size:15px;cursor:pointer}
+.btn.ghost{background:transparent;color:var(--velvet);border:2px solid var(--velvet)}
+.btn:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.row{display:flex;flex-wrap:wrap;gap:10px}
+.close{position:absolute;top:10px;right:12px;width:40px;height:40px;border-radius:50%;border:0;background:transparent;font-size:24px;color:var(--muted);cursor:pointer}
+.steps{margin:0;padding-left:20px;display:grid;gap:6px}
+.hint{font-size:13px;color:var(--muted)}
+
+/* Casa Ayre en rojo, igual que las imágenes de WhatsApp y del reel */
+.scene{background:linear-gradient(#1C2647 0%,#2B3D66 70%,#33497a 100%);padding-top:22px}
+.scene::before{content:"";position:absolute;left:0;right:0;bottom:0;height:46%;z-index:0;pointer-events:none;background:no-repeat bottom/100% 100% url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 200' preserveAspectRatio='none'%3E%3Cpath d='M0 200 V90 L40 40 L70 70 L110 20 L170 110 V200Z' fill='%23809F6E'/%3E%3Cpath d='M230 200 V110 L300 30 L340 70 L370 45 L400 80 V200Z' fill='%23809F6E'/%3E%3Cpath d='M98 36 L110 20 L122 36 L114 34 L110 40 L104 34Z M288 44 L300 30 L312 44 L304 42 L300 48 L294 42Z' fill='%23fff'/%3E%3Cpath d='M0 200 V140 L60 100 L130 160 V200Z M260 200 V150 L340 95 L400 140 V200Z' fill='%23476B3A'/%3E%3C/svg%3E")}
+.body{background-color:var(--fac);background-image:linear-gradient(rgba(58,3,8,.35) 1px,transparent 1px),linear-gradient(90deg,rgba(58,3,8,.35) 1px,transparent 1px),linear-gradient(90deg,rgba(58,3,8,.35) 1px,transparent 1px)}
+.vrow{gap:clamp(16px,3.6vw,24px);padding:0 clamp(8px,2vw,12px)}
+.r3{padding:0 12%}
+.win{border:clamp(2px,.6vw,4px) solid #D9B57A;border-radius:4px 4px 2px 2px;background:linear-gradient(180deg,#FFF6F1,#F4D6D4);
+  box-shadow:calc(-1 * clamp(7px,1.8vw,11px)) 0 0 0 #EBB8CB,clamp(7px,1.8vw,11px) 0 0 0 #EBB8CB,0 4px 0 rgba(0,0,0,.22)}
+.win span{background:#5E0710;color:#FFFAF7;box-shadow:0 0 0 2px var(--gold)}
+.win.locked{background:linear-gradient(180deg,#FBEDE8,#F1D0CF)}
+.win.locked::after{display:none}
+.win.opened{background:linear-gradient(180deg,#fff,#F7DDE3)}
+.win.live{background:radial-gradient(circle at 50% 35%,#fff6dc,#e8c77e)}
+.sign{background:var(--cream);color:var(--velvet)}
+.sign small{color:var(--pine)}
+.ground .win{border-color:#5E0710;box-shadow:0 4px 0 rgba(0,0,0,.18)}
+</style>
+
+<canvas class="snow" id="snow" aria-hidden="true"></canvas>
+<div class="wrap stage">
+  <header>
+    <span class="eyebrow">Productos Ayre · 1 al 24 de diciembre</span>
+    <h1>Calendario de <em>Adviento</em></h1>
+    <p class="sub">Cada día se abre una ventana con un regalo: descuentos, tips, una masterclass y 3 clases gratis en vivo.</p>
+  </header>
+
+  <p class="status" id="status"></p>
+
+  <section class="scene" aria-label="Botica Ayre con 24 vitrinas de adviento">
+    <svg class="moon" viewBox="0 0 64 64" aria-hidden="true"><path fill="currentColor" d="M40 6a26 26 0 1 0 18 44A22 22 0 1 1 40 6z"/></svg>
+    <svg class="stars" viewBox="0 0 120 60" aria-hidden="true" fill="currentColor"><path d="M14 8l2 6 6 2-6 2-2 6-2-6-6-2 6-2z"/><path d="M60 30l1.5 4.5 4.5 1.5-4.5 1.5L60 42l-1.5-4.5L54 36l4.5-1.5z"/><path d="M100 6l1.2 3.6 3.6 1.2-3.6 1.2L100 15.6l-1.2-3.6-3.6-1.2 3.6-1.2z"/></svg>
+    <svg class="skylights" viewBox="0 0 400 60" preserveAspectRatio="none" aria-hidden="true"><path d="M0 6 Q40 40 80 14 M320 14 Q360 40 400 6" stroke="#3A0308" stroke-width="1.5" fill="none"/><g><circle cx="16" cy="18" r="3.5" fill="#EBC1D3"/><circle cx="34" cy="26" r="3.5" fill="#CFAE6A"/><circle cx="52" cy="25" r="3.5" fill="#FFFAF7"/><circle cx="68" cy="20" r="3.5" fill="#3D5A2C"/><circle cx="332" cy="20" r="3.5" fill="#3D5A2C"/><circle cx="348" cy="25" r="3.5" fill="#FFFAF7"/><circle cx="366" cy="26" r="3.5" fill="#CFAE6A"/><circle cx="384" cy="18" r="3.5" fill="#EBC1D3"/></g></svg>
+    <div class="shop">
+      <svg class="crown" viewBox="0 0 400 150" aria-hidden="false">
+        <path d="M14 150 V118 H40 V100 Q40 86 60 84 Q92 80 104 58 Q118 30 150 26 Q176 22 182 8 H218 Q224 22 250 26 Q282 30 296 58 Q308 80 340 84 Q360 86 360 100 V118 H386 V150 Z" fill="#8E1621"/>
+        <path d="M40 100 Q40 86 60 84 Q92 80 104 58 Q118 30 150 26 Q176 22 182 8 H218 Q224 22 250 26 Q282 30 296 58 Q308 80 340 84 Q360 86 360 100" fill="none" stroke="#FFFAF7" stroke-width="8" stroke-linejoin="round"/>
+        <path d="M40 100 Q40 86 60 84 Q92 80 104 58 Q118 30 150 26 Q176 22 182 8 H218 Q224 22 250 26 Q282 30 296 58 Q308 80 340 84 Q360 86 360 100" fill="none" stroke="#EBC1D3" stroke-width="3" stroke-dasharray="2 9" stroke-linecap="round"/>
+        <rect x="8" y="114" width="384" height="10" rx="3" fill="#FFFAF7"/>
+        <g fill="none" stroke="#FFFAF7" stroke-width="3" stroke-linecap="round"><path d="M100 104 q16 -20 38 -6 q-12 4 -8 14"/><path d="M300 104 q-16 -20 -38 -6 q12 4 8 14"/></g>
+        <circle cx="200" cy="66" r="36" fill="#EBC1D3"/><circle cx="200" cy="66" r="29" fill="#FFFAF7" stroke="#CFAE6A" stroke-width="3"/>
+        <g class="roofstar" role="button" aria-label="Estrella"><g transform="translate(200 66)"><path d="M0 -20 V20 M-20 0 H20 M-14 -14 L14 14 M14 -14 L-14 14" stroke="#8E1621" stroke-width="7" stroke-linecap="round"/><circle r="10" fill="#8E1621"/><path d="M0 -8l2.4 5.2 5.6.6-4.2 3.8 1.2 5.6L0 4.6-5 7.2l1.2-5.6L-8-2.2l5.6-.6z" fill="#CFAE6A"/></g></g>
+      </svg>
+      <div class="body">
+        <svg class="lightsrow" viewBox="0 0 400 24" aria-hidden="true"><path d="M0 6 H400" stroke="#3D5A2C" stroke-width="3"/><ellipse cx="10" cy="12" rx="4" ry="6" fill="#3D5A2C"/><ellipse cx="32" cy="17" rx="4" ry="6" fill="#EBC1D3"/><ellipse cx="54" cy="12" rx="4" ry="6" fill="#CFAE6A"/><ellipse cx="76" cy="17" rx="4" ry="6" fill="#FFFAF7"/><ellipse cx="98" cy="12" rx="4" ry="6" fill="#8E1621"/><ellipse cx="120" cy="17" rx="4" ry="6" fill="#3D5A2C"/><ellipse cx="142" cy="12" rx="4" ry="6" fill="#EBC1D3"/><ellipse cx="164" cy="17" rx="4" ry="6" fill="#CFAE6A"/><ellipse cx="186" cy="12" rx="4" ry="6" fill="#FFFAF7"/><ellipse cx="208" cy="17" rx="4" ry="6" fill="#8E1621"/><ellipse cx="230" cy="12" rx="4" ry="6" fill="#3D5A2C"/><ellipse cx="252" cy="17" rx="4" ry="6" fill="#EBC1D3"/><ellipse cx="274" cy="12" rx="4" ry="6" fill="#CFAE6A"/><ellipse cx="296" cy="17" rx="4" ry="6" fill="#FFFAF7"/><ellipse cx="318" cy="12" rx="4" ry="6" fill="#8E1621"/><ellipse cx="340" cy="17" rx="4" ry="6" fill="#3D5A2C"/><ellipse cx="362" cy="12" rx="4" ry="6" fill="#EBC1D3"/><ellipse cx="384" cy="17" rx="4" ry="6" fill="#CFAE6A"/></svg>
+        <div class="vrow r3" id="rTop"></div>
+        <div class="vrow r4" id="rA"></div>
+        <div class="vrow r4" id="rB"></div>
+        <div class="signwrap">
+          <div class="sign"><b>Casa Ayre</b><small>Cosmética natural</small></div>
+          <svg class="garland" viewBox="0 0 400 46" aria-hidden="true"><path d="M0 6 Q50 36 100 8 Q150 36 200 8 Q250 36 300 8 Q350 36 400 6" stroke="#3D5A2C" stroke-width="10" fill="none" stroke-linecap="round"/><g fill="#CFAE6A"><circle cx="25" cy="18" r="3"/><circle cx="50" cy="22" r="3"/><circle cx="75" cy="18" r="3"/><circle cx="125" cy="18" r="3"/><circle cx="150" cy="22" r="3"/><circle cx="175" cy="18" r="3"/><circle cx="225" cy="18" r="3"/><circle cx="250" cy="22" r="3"/><circle cx="275" cy="18" r="3"/><circle cx="325" cy="18" r="3"/><circle cx="350" cy="22" r="3"/><circle cx="375" cy="18" r="3"/></g><g fill="#8E1621"><path transform="translate(4 8)" d="M0 0 L-14 -8 L-14 8 Z M0 0 L14 -8 L14 8 Z M0 0 L-6 16 L-2 16 L0 4 L2 16 L6 16 Z"/><circle cx="4" cy="8" r="3.5"/><path transform="translate(100 8)" d="M0 0 L-14 -8 L-14 8 Z M0 0 L14 -8 L14 8 Z M0 0 L-6 16 L-2 16 L0 4 L2 16 L6 16 Z"/><circle cx="100" cy="8" r="3.5"/><path transform="translate(200 8)" d="M0 0 L-14 -8 L-14 8 Z M0 0 L14 -8 L14 8 Z M0 0 L-6 16 L-2 16 L0 4 L2 16 L6 16 Z"/><circle cx="200" cy="8" r="3.5"/><path transform="translate(300 8)" d="M0 0 L-14 -8 L-14 8 Z M0 0 L14 -8 L14 8 Z M0 0 L-6 16 L-2 16 L0 4 L2 16 L6 16 Z"/><circle cx="300" cy="8" r="3.5"/><path transform="translate(396 8)" d="M0 0 L-14 -8 L-14 8 Z M0 0 L14 -8 L14 8 Z M0 0 L-6 16 L-2 16 L0 4 L2 16 L6 16 Z"/><circle cx="396" cy="8" r="3.5"/></g></svg>
+        </div>
+        <div class="vrow r4" id="rC"></div>
+        <div class="vrow r4" id="rD"></div>
+        <svg class="awning" viewBox="0 0 400 44" aria-hidden="true"><defs><pattern id="aw" width="40" height="44" patternUnits="userSpaceOnUse"><rect width="20" height="44" fill="#EBC1D3"/><rect x="20" width="20" height="44" fill="#FFFAF7"/></pattern></defs><path d="M0 0 H400 V30 A10 10 0 0 1 380 30 A10 10 0 0 1 360 30 A10 10 0 0 1 340 30 A10 10 0 0 1 320 30 A10 10 0 0 1 300 30 A10 10 0 0 1 280 30 A10 10 0 0 1 260 30 A10 10 0 0 1 240 30 A10 10 0 0 1 220 30 A10 10 0 0 1 200 30 A10 10 0 0 1 180 30 A10 10 0 0 1 160 30 A10 10 0 0 1 140 30 A10 10 0 0 1 120 30 A10 10 0 0 1 100 30 A10 10 0 0 1 80 30 A10 10 0 0 1 60 30 A10 10 0 0 1 40 30 A10 10 0 0 1 20 30 A10 10 0 0 1 0 30 Z" fill="url(#aw)"/><path d="M0 2 H400" stroke="#CFAE6A" stroke-width="4"/><circle cx="10" cy="40" r="2.6" fill="#CFAE6A"/><circle cx="30" cy="40" r="2.6" fill="#EBC1D3"/><circle cx="50" cy="40" r="2.6" fill="#3D5A2C"/><circle cx="70" cy="40" r="2.6" fill="#CFAE6A"/><circle cx="90" cy="40" r="2.6" fill="#EBC1D3"/><circle cx="110" cy="40" r="2.6" fill="#3D5A2C"/><circle cx="130" cy="40" r="2.6" fill="#CFAE6A"/><circle cx="150" cy="40" r="2.6" fill="#EBC1D3"/><circle cx="170" cy="40" r="2.6" fill="#3D5A2C"/><circle cx="190" cy="40" r="2.6" fill="#CFAE6A"/><circle cx="210" cy="40" r="2.6" fill="#EBC1D3"/><circle cx="230" cy="40" r="2.6" fill="#3D5A2C"/><circle cx="250" cy="40" r="2.6" fill="#CFAE6A"/><circle cx="270" cy="40" r="2.6" fill="#EBC1D3"/><circle cx="290" cy="40" r="2.6" fill="#3D5A2C"/><circle cx="310" cy="40" r="2.6" fill="#CFAE6A"/><circle cx="330" cy="40" r="2.6" fill="#EBC1D3"/><circle cx="350" cy="40" r="2.6" fill="#3D5A2C"/><circle cx="370" cy="40" r="2.6" fill="#CFAE6A"/><circle cx="390" cy="40" r="2.6" fill="#EBC1D3"/></svg>
+        <div class="ground" id="ground"></div>
+      </div>
+    </div>
+    <div class="yard">
+      <div class="path"></div>
+      <svg class="tree" style="left:2%" viewBox="0 0 80 150" aria-hidden="true"><rect x="37" y="128" width="6" height="20" fill="#5a3a22"/><path d="M40 10 L74 130 H6 Z" fill="#3D5A2C"/><path d="M28 50 L34 46 L40 52 L46 46 L52 50 M22 74 L31 68 L40 76 L49 68 L58 74 M15 100 L27 92 L40 102 L53 92 L65 100 M9 124 L24 116 L40 126 L56 116 L71 124" stroke="#EBC1D3" stroke-width="4" fill="none" stroke-linejoin="round"/><path d="M40 0l3 7 7 1-5 5 1 7-6-3-6 3 1-7-5-5 7-1z" fill="#CFAE6A"/></svg><svg class="tree" style="left:12%;width:clamp(36px,8vw,70px)" viewBox="0 0 80 150" aria-hidden="true"><rect x="37" y="128" width="6" height="20" fill="#5a3a22"/><path d="M40 10 L74 130 H6 Z" fill="#D98FAE"/><path d="M28 50 L34 46 L40 52 L46 46 L52 50 M22 74 L31 68 L40 76 L49 68 L58 74 M15 100 L27 92 L40 102 L53 92 L65 100 M9 124 L24 116 L40 126 L56 116 L71 124" stroke="#FFFAF7" stroke-width="4" fill="none" stroke-linejoin="round"/><path d="M40 0l3 7 7 1-5 5 1 7-6-3-6 3 1-7-5-5 7-1z" fill="#CFAE6A"/></svg>
+      <svg class="tree" style="right:2%" viewBox="0 0 80 150" aria-hidden="true"><rect x="37" y="128" width="6" height="20" fill="#5a3a22"/><path d="M40 10 L74 130 H6 Z" fill="#3D5A2C"/><path d="M28 50 L34 46 L40 52 L46 46 L52 50 M22 74 L31 68 L40 76 L49 68 L58 74 M15 100 L27 92 L40 102 L53 92 L65 100 M9 124 L24 116 L40 126 L56 116 L71 124" stroke="#EBC1D3" stroke-width="4" fill="none" stroke-linejoin="round"/><path d="M40 0l3 7 7 1-5 5 1 7-6-3-6 3 1-7-5-5 7-1z" fill="#CFAE6A"/></svg><svg class="tree" style="right:12%;width:clamp(36px,8vw,70px)" viewBox="0 0 80 150" aria-hidden="true"><rect x="37" y="128" width="6" height="20" fill="#5a3a22"/><path d="M40 10 L74 130 H6 Z" fill="#D98FAE"/><path d="M28 50 L34 46 L40 52 L46 46 L52 50 M22 74 L31 68 L40 76 L49 68 L58 74 M15 100 L27 92 L40 102 L53 92 L65 100 M9 124 L24 116 L40 126 L56 116 L71 124" stroke="#FFFAF7" stroke-width="4" fill="none" stroke-linejoin="round"/><path d="M40 0l3 7 7 1-5 5 1 7-6-3-6 3 1-7-5-5 7-1z" fill="#CFAE6A"/></svg>
+      <svg class="gifts" style="left:24%" viewBox="0 0 120 60" aria-hidden="true"><rect x="4" y="24" width="44" height="34" rx="3" fill="#8E1621"/><rect x="22" y="24" width="8" height="34" fill="#CFAE6A"/><rect x="4" y="34" width="44" height="7" fill="#CFAE6A"/><path d="M26 24 q-12 -14 -14 -2 q8 4 14 2 q6 2 14 -2 q-2 -12 -14 2" fill="#CFAE6A"/><rect x="54" y="34" width="34" height="24" rx="3" fill="#EBC1D3"/><rect x="68" y="34" width="6" height="24" fill="#8E1621"/></svg>
+    </div>
+  </section>
+
+  <div class="legend">
+    <span><i style="background:#f7dcc0"></i>Disponible</span>
+    <span><i style="background:#f3c6d6"></i>Ya la abriste</span>
+    <span><i style="background:#CFAE6A"></i>Clase en vivo</span>
+    <span><i style="background:#3a0308"></i>Se abre en su día</span>
+  </div>
+
+  <section class="marathon" aria-labelledby="mt">
+    <span class="tag">Maratón gratis en vivo</span>
+    <h2 id="mt">3 clases para crear tu cosmética natural</h2>
+    <div class="classes">
+      <div class="cls"><small>Domingo 13 dic</small><b>Labial roll-on</b><span>Color y brillo en un envase práctico.</span></div>
+      <div class="cls"><small>Lunes 14 dic</small><b>Shampoo natural</b><span>Limpieza suave para tu cabello.</span></div>
+      <div class="cls"><small>Martes 15 dic</small><b>Crema con color</b><span>Hidratación con un toque de cobertura.</span></div>
+    </div>
+    <p class="hint">La hora y el enlace de cada clase se avisan en el grupo de WhatsApp de la Comunidad Ayre.</p>
+  </section>
+
+  <footer>Ing. Yleana Cedeño · <b>Productos Ayre</b> · WhatsApp +58 424 753 5665 · @productos_ayre</footer>
+</div>
+
+<div class="veil" id="gate" hidden>
+  <div class="card" role="dialog" aria-modal="true" aria-labelledby="gt">
+    <span class="tag">Antes de abrir</span>
+    <h3 id="gt">Únete a la Comunidad Ayre</h3>
+    <p>El calendario es un regalo para nuestra comunidad. Suscríbete en 1 minuto y entra al grupo de WhatsApp donde avisamos cada ventana y las clases en vivo.</p>
+    <ol class="steps">
+      <li>Llena el formulario de la Comunidad Ayre.</li>
+      <li>Al final te aparece el enlace al grupo de WhatsApp.</li>
+      <li>Vuelve aquí y abre tu ventana del día.</li>
+    </ol>
+    <div class="row">
+      <a class="btn" href="https://forms.gle/uDnCEdTdgypfoEFP8" target="_blank" rel="noopener" id="formBtn">Suscribirme</a>
+      <button class="btn ghost" id="doneBtn" type="button">Ya me suscribí</button>
+    </div>
+  </div>
+</div>
+
+<div class="veil" id="modal" hidden>
+  <div class="card" role="dialog" aria-modal="true" aria-labelledby="mTitle">
+    <button class="close" id="mClose" type="button" aria-label="Cerrar">×</button>
+    <div class="num" id="mNum"></div>
+    <span class="tag" id="mTag"></span>
+    <h3 id="mTitle"></h3>
+    <p id="mText"></p>
+    <div class="row" id="mCta"></div>
+  </div>
+</div>
+
+<script>
+(function(){
+  var FORM='https://forms.gle/uDnCEdTdgypfoEFP8', WA='https://wa.link/gtzxmi', BIB='https://mailchi.mp/c7fc69d19181/biblioteca-ayre',
+      PLANT='https://www.canva.com/design/DAG8uGwJmRg/01j_hug7g_sS4rxFcDlz3Q/edit', COT='https://ayrevenezuela19.github.io/cotizador/', IG='https://www.instagram.com/productos_ayre/';
+  var D=[
+   {t:'Regalo',h:'Acceso a la Biblioteca de Cosmética Natural',p:'Empezamos con un regalo: acceso a nuestra biblioteca con guías para que formules en casa.',c:['Entrar a la biblioteca',BIB]},
+   {t:'Tip',h:'Cómo guardar tus cosméticos naturales',p:'Lejos del sol y del calor, bien cerrados y sin meter los dedos: usa una espátula limpia. Así duran más y se mantienen seguros.'},
+   {t:'Descuento',h:'10 % de descuento en materia prima',p:'Arma tu pedido de insumos para formular estas fiestas. Escríbenos ADVIENTO 3 por WhatsApp para usarlo.',c:['Usar mi descuento',WA]},
+   {t:'Regalo',h:'Masterclass: aprende a leer el INCI',p:'Hoy te regalamos la masterclass grabada sobre la lista INCI: cómo leer una etiqueta y entender qué lleva un cosmético. Pídela por WhatsApp escribiendo INCI.',c:['Pedir la masterclass',WA]},
+   {t:'Descuento',h:'10 % de descuento en la caja Momento Cacao',p:'Y te esperamos en nuestro evento de cacao del sábado 12 de diciembre en la Sede Mikutikum. Escríbenos ADVIENTO 5 por WhatsApp para usarlo.',c:['Usar mi descuento',WA]},
+   {t:'Descuento',h:'10 % de descuento en los cursos de enero',p:'Empieza el año aprendiendo a formular. Escríbenos ADVIENTO 6 por WhatsApp para usarlo.',c:['Usar mi descuento',WA]},
+   {t:'Tip',h:'Hidrolato o aceite esencial',p:'El hidrolato es el agua aromática de la destilación: suave y fácil de usar. El aceite esencial es concentrado y siempre va diluido y en dosis bajas.'},
+   {t:'Tip',h:'Tu kit básico para empezar',p:'Balanza, bol de acero inoxidable, espátula de silicón, baño María, alcohol para desinfectar y envases limpios. Con eso ya puedes formular.'},
+   {t:'Tip',h:'Seguridad con los aceites esenciales',p:'Más no es mejor. Respeta las cantidades seguras de cada aceite (IFRA), haz prueba en una zona pequeña y mantén los cítricos lejos del sol en la piel.'},
+   {t:'Maratón',h:'Prepárate para la maratón',p:'Del 13 al 15 de diciembre damos 3 clases gratis en vivo: labial roll-on, shampoo y crema con color. Asegúrate de estar en el grupo de WhatsApp para recibir la hora.',c:['Unirme a la comunidad',FORM]},
+   {t:'Descuento',h:'15 % de descuento en el ebook Activos en Cosmética',p:'Más de 100 activos con su uso en la cosmética natural. Escríbenos ADVIENTO 11 por WhatsApp para usarlo.',c:['Usar mi descuento',WA]},
+   {t:'Descuento',h:'10 % de descuento en la Caja de Adviento',p:'12 sorpresas de cosmética natural para contar los días. Escríbenos ADVIENTO 12 por WhatsApp para usarlo.',c:['Usar mi descuento',WA]},
+   {t:'Clase en vivo',h:'Clase 1 · Labial roll-on',p:'Hoy hacemos juntas un labial roll-on: color, brillo y un envase práctico para llevar en la cartera. La hora y el enlace están en el grupo de WhatsApp.',c:['Ver en Instagram',IG],live:1},
+   {t:'Clase en vivo',h:'Clase 2 · Shampoo natural',p:'Hoy formulamos un shampoo suave para tu cabello y te explico cómo elegir sus ingredientes. Hora y enlace en el grupo de WhatsApp.',c:['Ver en Instagram',IG],live:1},
+   {t:'Clase en vivo',h:'Clase 3 · Crema con color',p:'Cerramos la maratón con una crema con color: hidratación con un toque de cobertura. Al final te cuento cómo seguir aprendiendo en el Club.',c:['Ver en Instagram',IG],live:1},
+   {t:'Descuento',h:'10 % de descuento en el ebook Regala Cosmética Natural',p:'Recetas sencillas para regalar esta Navidad. Escríbenos ADVIENTO 16 por WhatsApp para usarlo.',c:['Usar mi descuento',WA]},
+   {t:'Descuento',h:'15 % de descuento en la masterclass de Conservantes',p:'Aprende a proteger tus fórmulas. Escríbenos ADVIENTO 17 por WhatsApp para usarlo.',c:['Usar mi descuento',WA]},
+   {t:'Descuento',h:'10 % de descuento en el curso de Jabones de glicerina · Edición Navidad',p:'Escríbenos ADVIENTO 18 por WhatsApp para usarlo.',c:['Usar mi descuento',WA]},
+   {t:'Ritual',h:'Ritual de skincare',p:'Limpia tu rostro con agua tibia, aplica un tónico o hidrolato, unas gotas de sérum y termina con tu crema. Hazlo con calma, respirando: es tu momento.'},
+   {t:'Descuento',h:'10 % de descuento en la caja Momento Ayre',p:'Escríbenos ADVIENTO 20 por WhatsApp para usarlo.',c:['Usar mi descuento',WA]},
+   {t:'Descuento',h:'12 % de descuento en la caja Constelación Ayre',p:'La caja de tu signo, con su ritual. Escríbenos ADVIENTO 21 por WhatsApp para usarlo.',c:['Usar mi descuento',WA]},
+   {t:'Descuento',h:'10 % de descuento en insumos',p:'Llena tu despensa de formuladora para el año nuevo. Escríbenos ADVIENTO 22 por WhatsApp para usarlo.',c:['Usar mi descuento',WA]},
+   {t:'Descuento',h:'10 % de descuento en el Club de Química Natural de enero',p:'Materias primas, clases y asesoría para formular de verdad. Escríbenos ADVIENTO 23 por WhatsApp para usarlo.',c:['Usar mi descuento',WA]},
+   {t:'Navidad',h:'Gracias por este año',p:'Gracias por formular, aprender y crecer con Ayre. Que esta Navidad tenga el aroma de lo hecho con tus manos. Tu regalo final: 20 % de descuento en el Trimestre del Club de Productos Ayre. Escríbenos ADVIENTO 24 por WhatsApp.\n\nFeliz Navidad.\n— Ing. Yleana Cedeño',c:['Usar mi regalo',WA]}
+  ];
+  var KEY='ayre-adviento-v1', st={sub:false,open:{}};
+  try{st=Object.assign(st,JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){}
+  function save(){try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}}
+  var preview=location.hash==='#vista-previa';
+  var starTaps=0;document.querySelector('.roofstar').addEventListener('click',function(){starTaps++;if(starTaps>=5){preview=true;od=24;stEl.textContent='Vista previa: todas las ventanas abiertas.';render();}});
+  function today(){
+    var p=new Intl.DateTimeFormat('en-CA',{timeZone:'America/Caracas',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(new Date());
+    var o={};p.forEach(function(x){o[x.type]=x.value});return {y:+o.year,m:+o.month,d:+o.day};
+  }
+  function openDay(){ if(preview) return 24; var t=today(); if(t.y>2026||(t.y===2026&&t.m===12&&t.d>24)) return 24; if(t.y===2026&&t.m===12) return t.d; return 0; }
+  var od=openDay();
+  var stEl=document.getElementById('status');
+  if(preview) stEl.textContent='Vista previa: todas las ventanas abiertas.';
+  else if(od===0){var t=today();var a=Date.UTC(2026,11,1),b=Date.UTC(t.y,t.m-1,t.d);var n=Math.round((a-b)/864e5);stEl.textContent='La primera ventana se abre el 1 de diciembre · faltan '+n+(n===1?' día':' días');}
+  else if(od<24) stEl.textContent='Hoy se abre la ventana '+od+'. Las anteriores siguen disponibles.';
+  else stEl.textContent='Todas las ventanas están abiertas. Feliz Navidad.';
+  var IT=[
+   '<rect x="20" y="12" width="20" height="24" rx="4" fill="#FFFAF7" stroke="#CFAE6A" stroke-width="2"/><rect x="18" y="7" width="24" height="7" rx="2" fill="#CFAE6A"/><rect x="24" y="20" width="12" height="8" rx="1" fill="#EBC1D3"/>',
+   '<rect x="23" y="16" width="14" height="20" rx="3" fill="#9C5A2B"/><rect x="26" y="10" width="8" height="7" fill="#FFFAF7"/><ellipse cx="30" cy="7" rx="4" ry="4.5" fill="#3D5A2C"/><rect x="25" y="23" width="10" height="7" fill="#F6EAE4"/>',
+   '<rect x="12" y="25" width="36" height="11" rx="5" fill="#EBC1D3"/><rect x="16" y="15" width="28" height="11" rx="5" fill="#F6EAE4" stroke="#CFAE6A" stroke-width="1.5"/><path d="M30 15 q-6 -8 0 -12 q6 4 0 12" fill="#3D5A2C"/>',
+   '<rect x="18" y="22" width="10" height="14" rx="1" fill="#CFAE6A"/><path d="M19 22 V12 L27 8 V22 Z" fill="#8E1621"/><rect x="33" y="24" width="10" height="12" rx="1" fill="#CFAE6A"/><path d="M34 24 V15 L42 12 V24 Z" fill="#D98FAE"/>',
+   '<path d="M20 22 H40 L37 36 H23 Z" fill="#C2704A"/><path d="M30 22 q-14 -6 -8 -18 q6 6 8 18 q2 -12 10 -16 q2 10 -10 16" fill="#3D5A2C"/>',
+   '<rect x="18" y="16" width="24" height="20" rx="2" fill="#8E1621"/><rect x="28" y="16" width="4" height="20" fill="#CFAE6A"/><path d="M30 16 q-9 -10 -10 -1 q5 2 10 1 q5 1 10 -1 q-1 -9 -10 1" fill="#CFAE6A"/>'
+  ];
+  function bay(i){
+    var x=D[i-1],cls='win';
+    if(i>od)cls+=' locked';else{if(x.live)cls+=' live';if(st.open[i])cls+=' opened';}
+    var lab=i>od?'Ventana '+i+', se abre el '+i+' de diciembre':'Ventana '+i+': abrir';
+    return '<button type="button" class="'+cls+'" data-d="'+i+'" aria-label="'+lab+'"><i class="shelf"></i><svg class="it" viewBox="0 0 60 38" aria-hidden="true">'+IT[i%IT.length]+'</svg><span>'+i+'</span></button>';
+  }
+  function row(id,a){document.getElementById(id).innerHTML=a.map(bay).join('')}
+  function render(){
+    row('rTop',[1,2,3]);row('rA',[4,5,6,7]);row('rB',[8,9,10,11]);row('rC',[12,13,14,15]);row('rD',[16,17,18,19]);
+    var dl=24>od?' locked':'';
+    document.getElementById('ground').innerHTML=bay(20)+bay(21)+'<button type="button" class="door'+dl+'" data-d="24" aria-label="Puerta, ventana 24"><div class="wreath">24</div><i class="knob"></i></button>'+bay(22)+bay(23);
+  }
+  render();
+  document.querySelector('.scene').addEventListener('click',function(e){var b=e.target.closest('[data-d]');if(b)show(+b.dataset.d)});
+  var gate=document.getElementById('gate'),modal=document.getElementById('modal'),pending=null;
+  function show(d){
+    if(d>od){
+      document.getElementById('mNum').textContent=d<10?'0'+d:d;
+      document.getElementById('mTag').textContent='Todavía cerrada';
+      document.getElementById('mTitle').textContent='Se abre el '+d+' de diciembre';
+      var tp=document.getElementById('mText');tp.style.whiteSpace='normal';tp.textContent='Esta ventana guarda una sorpresa. Vuelve ese día para descubrirla. Mientras tanto, únete a la Comunidad Ayre para que te avisemos cada vez que se abra una.';
+      var tc=document.getElementById('mCta');tc.innerHTML='';var ta=document.createElement('a');ta.className='btn';ta.href=FORM;ta.target='_blank';ta.rel='noopener';ta.textContent='Unirme a la comunidad';tc.appendChild(ta);
+      modal.hidden=false;document.getElementById('mClose').focus();return;}
+    if(!st.sub&&!preview){pending=d;gate.hidden=false;document.getElementById('formBtn').focus();return;}
+    var x=D[d-1];
+    document.getElementById('mNum').textContent=d<10?'0'+d:d;
+    document.getElementById('mTag').textContent=x.t;
+    document.getElementById('mTitle').textContent=x.h;
+    var pe=document.getElementById('mText');pe.textContent=x.p;pe.style.whiteSpace='pre-line';
+    var c=document.getElementById('mCta');c.innerHTML='';
+    if(x.c){var a=document.createElement('a');a.className='btn';a.href=x.c[1];a.target='_blank';a.rel='noopener';a.textContent=x.c[0];c.appendChild(a);}
+    modal.hidden=false;document.getElementById('mClose').focus();
+    st.open[d]=1;save();render();
+  }
+  document.getElementById('doneBtn').addEventListener('click',function(){st.sub=true;save();gate.hidden=true;if(pending)show(pending)});
+  document.getElementById('mClose').addEventListener('click',function(){modal.hidden=true});
+  [gate,modal].forEach(function(v){v.addEventListener('click',function(e){if(e.target===v)v.hidden=true})});
+  document.addEventListener('keydown',function(e){if(e.key==='Escape'){modal.hidden=true;gate.hidden=true}});
+  // nieve
+  var cv=document.getElementById('snow'),ctx=cv.getContext('2d'),fl=[],reduce=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  function size(){cv.width=innerWidth;cv.height=innerHeight}size();addEventListener('resize',size);
+  for(var k=0;k<70;k++)fl.push({x:Math.random(),y:Math.random(),r:1+Math.random()*2.2,s:.0006+Math.random()*.0012});
+  function draw(){ctx.clearRect(0,0,cv.width,cv.height);ctx.fillStyle='rgba(255,255,255,.75)';fl.forEach(function(f){if(!reduce){f.y+=f.s;if(f.y>1)f.y=0;}ctx.beginPath();ctx.arc(f.x*cv.width,f.y*cv.height,f.r,0,6.3);ctx.fill()});if(!reduce)requestAnimationFrame(draw)}
+  draw();
+})();
+</script>
+
+
+</body></html>
