@@ -223,10 +223,10 @@ const ALIAS = {
 };
 const DIGITAL = "Ebooks y cursos";
 // Productos agotados: se muestran pero no se pueden añadir. Para reponer uno, bórralo de esta lista.
-const AGOTADOS = ["Cosgard", "Alantoína", "Kit de instrumental Intermedio", "Kit de instrumental Completo", "Aceite de onagra", "Arcilla azul", "Alumbre en polvo"];
+const AGOTADOS = ["Cosgard", "Rokonsal", "Sharomix", "Benzoato de sodio", "Sorbato de potasio", "Alantoína", "Kit de instrumental Básico", "Kit de instrumental Intermedio", "Kit de instrumental Completo", "Aceite de onagra", "Arcilla azul", "Alumbre en polvo"];
 const CAT_AGOTADAS = ["Hidrolatos"]; // toda la categoría agotada
 // Productos que se piden por encargo: se pueden cotizar, con aviso de "Bajo pedido".
-const BAJO_PEDIDO = ["Germall Plus"];
+const BAJO_PEDIDO = ["Germall Plus", "Sosa cáustica en escamas", "Hidróxido de potasio"];
 const ADMIN = new URLSearchParams(location.search).has("orden");
 const ITEMS = []; CAT.forEach(c=>c.i.forEach(r=>ITEMS.push({id:slug(r[0]+" "+r[1]),cat:c.c,n:r[0],p:r[1],eur:r[2],usd:r[3],al:ALIAS[r[0]]||"",dig:c.c===DIGITAL,ago:AGOTADOS.includes(r[0])||CAT_AGOTADAS.includes(c.c),ped:BAJO_PEDIDO.includes(r[0])})));
 const byId = Object.fromEntries(ITEMS.map(x=>[x.id,x]));
